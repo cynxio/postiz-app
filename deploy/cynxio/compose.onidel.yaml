@@ -1,4 +1,6 @@
-# Run together with compose.yaml. The external bridge is private to this VPS.
+# Run together with compose.yaml on the Onidel VPS (replaces compose.vps.yaml from the Netcup k3s host).
+# Postiz joins the shared "cynxio" network as "postiz", where the edge Caddy and mission-api reach it
+# on port 5000. Nothing is published on the host.
 services:
   postiz:
     # the upstream image with the video size limit raised to 10 GB (Dockerfile.upload-limit)
@@ -12,13 +14,10 @@ services:
       NEXT_PUBLIC_BACKEND_URL: https://social.internal.cynxio.com/api
       NOT_SECURED: ""
       DISABLE_REGISTRATION: 'true'
-    ports: !override
-      - target: 5000
-        published: '4007'
-        host_ip: 172.30.40.1
-        protocol: tcp
+    ports: !reset []
     networks:
-      ingress:
+      cynxio:
+        aliases: [postiz]
     mem_limit: 3g
     logging:
       driver: json-file
@@ -40,8 +39,8 @@ services:
   temporal-postgresql:
     mem_limit: 512m
 networks:
-  ingress:
+  cynxio:
     external: true
-    name: cynxio-postiz-ingress
+    name: cynxio
 volumes:
   es-snapshots:
